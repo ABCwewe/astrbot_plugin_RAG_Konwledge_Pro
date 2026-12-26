@@ -3,7 +3,7 @@
 独立于 AstrBot 原生知识库的增强 RAG 插件：
 
 - **Qdrant** 向量检索（named vector：`text` / `image`）
-- **在线 Embedding API**（OpenAI 兼容，支持文本与图片）
+- **在线 Embedding API**（OpenAI 兼容 / 硅基流动，支持文本与图片）
 - **在线 Reranker API**（SiliconFlow vLLM Rerank）
 - 索引版本化 + **自动重建** + 失败回滚（旧索引始终可用）
 - **增量索引**：新增 / 修改 / 删除文档按内容 hash 精确同步
@@ -40,7 +40,11 @@ pip install -r requirements.txt   # qdrant-client, httpx, PyMuPDF, Pillow
 
 - `qdrant_url` / `qdrant_api_key`（本地开发模式可不填 Key）
 - `qdrant_collection_prefix`（可选）：Qdrant collection 命名空间前缀。多个 client 共享同一 Qdrant 后端时，每个 client 设为唯一值即可隔离集合（避免误删/误认）；**留空则自动使用本机设备指纹生成的命名空间**（首次生成后持久化到 plugin_data，长期稳定）。修改后新索引使用新前缀，旧索引按 manifest 继续可用
+- `embedding_provider`：`openai_compatible`（默认）或 `siliconflow`（硅基流动 `/v1/embeddings`）
 - `embedding_api_base` / `embedding_api_key` / `embedding_model` / `embedding_dimension`
+  - 硅基流动示例：`embedding_provider=siliconflow`、`embedding_api_base=https://api.siliconflow.cn/v1`、
+    `embedding_model=BAAI/bge-m3`、`embedding_dimension=1024`（图片 VL 模型可用
+    `Qwen/Qwen3-VL-Embedding-8B`，维度 4096）
 - `rerank_api_base` / `rerank_api_key` / `rerank_model`
 - 分块与检索参数：`chunk_size` / `chunk_overlap` / `top_k` / `top_n`
 

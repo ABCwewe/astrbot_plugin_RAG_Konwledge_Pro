@@ -33,11 +33,18 @@
     "hint": "多个 client 共享同一 Qdrant 后端时，每个 client 应设为唯一值以隔离集合（避免误删/误认）；留空则自动使用本机设备指纹生成的命名空间（首次生成后持久化到 plugin_data，长期稳定）。修改后新索引使用新前缀，旧索引按 manifest 继续可用",
     "group": "qdrant"
   },
+  "embedding_provider": {
+    "type": "string",
+    "default": "openai_compatible",
+    "description": "Embedding 服务类型",
+    "hint": "openai_compatible（OpenAI 兼容接口）或 siliconflow（硅基流动 /v1/embeddings，模型如 BAAI/bge-m3）",
+    "group": "embedding"
+  },
   "embedding_api_base": {
     "type": "string",
     "default": "https://integrate.api.nvidia.com/v1",
     "description": "Embedding API 地址",
-    "hint": "OpenAI 兼容的 Base URL",
+    "hint": "OpenAI 兼容的 Base URL；硅基流动填 https://api.siliconflow.cn/v1",
     "group": "embedding"
   },
   "embedding_api_key": {
@@ -50,12 +57,14 @@
     "type": "string",
     "default": "nvidia/llama-nemotron-embed-vl-1b-v2",
     "description": "Embedding 模型",
+    "hint": "硅基流动示例: BAAI/bge-m3",
     "group": "embedding"
   },
   "embedding_dimension": {
     "type": "int",
     "default": 2048,
     "description": "Embedding 维度",
+    "hint": "BAAI/bge-m3 为 1024",
     "group": "embedding"
   },
   "embedding_batch_size": {
@@ -74,7 +83,7 @@
     "type": "string",
     "default": "passage",
     "description": "Embedding input_type",
-    "hint": "索引时的 input_type（NVIDIA 非对称模型要求）",
+    "hint": "索引时的 input_type（NVIDIA 非对称模型要求；siliconflow 不使用此参数）",
     "group": "embedding"
   },
   "rerank_enabled": {
@@ -156,11 +165,18 @@
     "hint": "是否启用图片向量检索",
     "group": "image"
   },
+  "image_provider": {
+    "type": "string",
+    "default": "openai_compatible",
+    "description": "图片 Embedding 服务类型",
+    "hint": "openai_compatible 或 siliconflow（需支持图片输入的 VL 模型，如 Qwen/Qwen3-VL-Embedding-8B，维度 4096）",
+    "group": "image"
+  },
   "image_api_base": {
     "type": "string",
     "default": "https://integrate.api.nvidia.com/v1",
     "description": "图片 Embedding API 地址",
-    "hint": "留空则复用文本配置",
+    "hint": "留空则复用文本配置；硅基流动填 https://api.siliconflow.cn/v1",
     "group": "image"
   },
   "image_api_key": {
@@ -174,13 +190,14 @@
     "type": "string",
     "default": "nvidia/llama-nemotron-embed-vl-1b-v2",
     "description": "图片 Embedding 模型",
-    "hint": "需支持图片输入",
+    "hint": "需支持图片输入；硅基流动示例: Qwen/Qwen3-VL-Embedding-8B",
     "group": "image"
   },
   "image_dimension": {
     "type": "int",
     "default": 2048,
     "description": "图片向量维度",
+    "hint": "Qwen/Qwen3-VL-Embedding-8B 为 4096",
     "group": "image"
   },
   "image_search_always": {

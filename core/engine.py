@@ -22,9 +22,8 @@ from .config import RAGConfig
 from .exceptions import IndexBusyError, IndexNotFoundError, ParserError
 from .indexing import BuildProgress, IndexManager
 from .models import SearchResult
-from .providers import EmbeddingProvider, RerankerProvider
+from .providers import EmbeddingProvider, RerankerProvider, create_embedding_provider
 from .providers.cache import EmbeddingCache
-from .providers.openai_compatible import OpenAICompatibleEmbedding
 from .providers.reranker import SiliconFlowReranker
 from .retrieval import Retriever
 from .storage.base import VectorStore
@@ -53,7 +52,8 @@ class RAGEngine:
         self._store = store or QdrantStore(
             config.qdrant.url, config.qdrant.api_key, config.qdrant.timeout
         )
-        self._embedding = embedding or OpenAICompatibleEmbedding(
+        self._embedding = embedding or create_embedding_provider(
+            config.embedding.provider,
             config.embedding.api_base,
             config.embedding.api_key,
             config.embedding.model,
@@ -64,15 +64,17 @@ class RAGEngine:
             extra_params=config.embedding.extra_params,
         )
         if config.image.enabled:
-            self._image_embedding = image_embedding or OpenAICompatibleEmbedding(
-                config.image.api_base,
-                config.image.api_key,
-                config.image.model,
-                int(config.image.dimension),
+            self._image_embedding = image_embedding or create_embedding_provider(
+                config.image.provider,
+                config.image.api_base or "",
+                config.image.api_key or "",
+                config.image.model or "",
+                int(config.image.dimension or 0),
                 batch_size=config.image.batch_size,
                 concurrency=config.image.concurrency,
                 timeout=config.image.timeout,
                 extra_params=config.image.extra_params,
+                supports_image=True,
             )
         else:
             self._image_embedding = image_embedding

@@ -215,3 +215,6 @@ e2e_config.json
 /data/
 # 含真实 API Key 的开发文档，不入库
 /APIs.md
+
+# Local temporary API keys
+tests/siliconflow-api-key-*.txt

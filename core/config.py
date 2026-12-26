@@ -17,6 +17,14 @@ from pathlib import Path
 
 from .exceptions import ConfigurationError
 
+#: Embedding providers the engine can instantiate (see core.providers).
+SUPPORTED_EMBEDDING_PROVIDERS = ("openai_compatible", "siliconflow")
+
+
+def _normalize_provider(value: object, default: str = "openai_compatible") -> str:
+    text = str(value or default).strip().lower()
+    return text or default
+
 
 @dataclass(frozen=True)
 class QdrantConfig:
@@ -122,7 +130,7 @@ class RAGConfig:
                     collection_prefix=str(q.get("collection_prefix", "") or ""),
                 ),
                 embedding=EmbeddingConfig(
-                    provider=e.get("provider", "openai_compatible"),
+                    provider=_normalize_provider(e.get("provider")),
                     api_base=e.get("api_base", ""),
                     api_key=e.get("api_key", ""),
                     model=e.get("model", ""),
@@ -134,7 +142,7 @@ class RAGConfig:
                 ),
                 image=ImageEmbeddingConfig(
                     enabled=bool(im.get("enabled", False)),
-                    provider=im.get("provider", "openai_compatible"),
+                    provider=_normalize_provider(im.get("provider")),
                     api_base=im.get("api_base"),
                     api_key=im.get("api_key"),
                     model=im.get("model"),
@@ -184,6 +192,11 @@ class RAGConfig:
     def validate(self) -> None:
         """Raise :class:`ConfigurationError` for unusable combinations."""
         e = self.embedding
+        if e.provider not in SUPPORTED_EMBEDDING_PROVIDERS:
+            raise ConfigurationError(
+                f"不支持的 embedding.provider: {e.provider}"
+                f"（可选: {', '.join(SUPPORTED_EMBEDDING_PROVIDERS)}）"
+            )
         if not e.api_base or not e.api_key or not e.model:
             raise ConfigurationError("embedding.api_base/api_key/model 不能为空")
         if e.dimension <= 0:
@@ -195,6 +208,11 @@ class RAGConfig:
         if self.chunking.chunk_overlap >= self.chunking.chunk_size:
             raise ConfigurationError("chunking.chunk_overlap 必须小于 chunk_size")
         if self.image.enabled:
+            if self.image.provider not in SUPPORTED_EMBEDDING_PROVIDERS:
+                raise ConfigurationError(
+                    f"不支持的 image.provider: {self.image.provider}"
+                    f"（可选: {', '.join(SUPPORTED_EMBEDDING_PROVIDERS)}）"
+                )
             if not (self.image.api_base and self.image.api_key and self.image.model):
                 raise ConfigurationError("image.enabled 时需配置 image.api_base/api_key/model")
             if not self.image.dimension:

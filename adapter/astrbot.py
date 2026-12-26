@@ -207,6 +207,7 @@ class AstrBotRAGAdapter:
                     "collection_prefix": self._resolve_collection_prefix(),
                 },
                 "embedding": {
+                    "provider": cfg.get("embedding_provider", "openai_compatible"),
                     "api_base": cfg.get("embedding_api_base", ""),
                     "api_key": cfg.get("embedding_api_key", ""),
                     "model": cfg.get("embedding_model", ""),
@@ -220,6 +221,7 @@ class AstrBotRAGAdapter:
                 },
                 "image": {
                     "enabled": bool(cfg.get("image_enabled", False)),
+                    "provider": cfg.get("image_provider", "openai_compatible"),
                     "api_base": cfg.get("image_api_base"),
                     "api_key": cfg.get("image_api_key"),
                     "model": cfg.get("image_model"),

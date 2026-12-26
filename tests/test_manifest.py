@@ -31,6 +31,7 @@ def _config(overrides: dict | None = None) -> RAGConfig:
 def test_config_hash_changes_with_relevant_settings():
     base = _config().config_hash()
     assert _config({"embedding": {"api_base": "http://localhost:1", "api_key": "k", "model": "other", "dimension": 8}}).config_hash() != base
+    assert _config({"embedding": {"provider": "siliconflow", "api_base": "http://localhost:1", "api_key": "k", "model": "m", "dimension": 8}}).config_hash() != base
     assert _config({"chunking": {"separator": "\n", "chunk_size": 800, "chunk_overlap": 100}}).config_hash() != base
     assert _config({"chunking": {"separator": "\n\n", "chunk_size": 900, "chunk_overlap": 100}}).config_hash() != base
 
